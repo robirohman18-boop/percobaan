@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator ID Card B3 Premium - Luxury Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Ukuran B3 Landscape */
+            --card-width: 10.5cm;
+            --card-height: 8.5cm;
+        }
+
+        /* RESET & PRINT COLOR ADJUST */
+        * { 
+            box-sizing: border-box; 
+            -webkit-print-color-adjust: exact !important; 
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+        
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- VIDEO BACKGROUND (Cerah & Jelas) --- */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -10;
+            filter: brightness(1.1) contrast(1.05);
+        }
+
+        /* --- LAYOUT UTAMA --- */
+        .app-layout {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- DASHBOARD CONTROL --- */
+        #admin-panel {
+            width: 380px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 20px;
+            max-height: 95vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .creator-credit {
+            font-size: 11px;
+            color: #1e3c72;
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            font-style: italic;
+            font-weight: 700;
+        }
+
+        /* --- STYLING DROPDOWN SIDEBAR --- */
+        details {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        summary {
+            padding: 12px 15px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #1e3c72;
+            cursor: pointer;
+            list-style: none;
+            background: rgba(248, 249, 250, 0.8);
+        }
+        details[open] summary { border-bottom: 1px solid #eee; }
+        .details-content { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+
+        .input-group { display: flex; flex-direction: column; }
+        label { font-weight: 600; font-size: 12px; margin-bottom: 4px; color: #333; }
+        input, select { 
+            padding: 10px 12px; 
+            border: 1.5px solid #ddd; 
+            border-radius: 8px; 
+            font-size: 13px; 
+            background: rgba(255,255,255,0.9);
+        }
+
+        .guide-list { padding-left: 18px; margin: 0; font-size: 12px; color: #444; line-height: 1.6; }
+
+        .button-group { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .btn { 
+            padding: 12px; border: none; border-radius: 8px; cursor: pointer; 
+            font-weight: 700; color: white; text-align: center; transition: all 0.3s;
+        }
+        .btn-add { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .btn-print { background: linear-gradient(135deg, #0052d4, #4364f7); }
+        .btn-reset { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
+
+        /* --- PREVIEW AREA --- */
+        .main-content { flex-grow: 1; min-height: 100vh; }
+        #print-area { display: flex; flex-direction: column; gap: 30px; align-items: flex-start; }
+
+        /* --- CARD GROUP & CONTROLS --- */
+        .card-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.5);
+            margin-bottom: 20px;
+        }
+        .card-controls { display: flex; gap: 10px; background: #fff; padding: 10px; border-radius: 8px; width: fit-content; }
+        .card-faces { display: flex; flex-direction: column; gap: 15px; }
+
+        /* --- ID CARD DESIGN (B3 LANDSCAPE) --- */
+        .id-card {
+            width: var(--card-width);
+            height: var(--card-height);
+            position: relative;
+            overflow: hidden;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- POLA MEWAH (DASH / BINTIK / GUILLOCHE) --- */
+        .luxury-dots {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(0,0,0,0.08) 1px, transparent 1px);
+            background-size: 5px 5px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .guilloche-pattern {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                repeating-linear-gradient(45deg, rgba(0,0,0,0.01) 0px, rgba(0,0,0,0.01) 1px, transparent 1px, transparent 10px),
+                repeating-linear-gradient(-45deg, rgba(0,0,0,0.01) 0px, rgba(0,0,0,0.01) 1px, transparent 1px, transparent 10px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 15 TEMA WARNA */
+        .theme-blue { --primary: #1e3c72; --secondary: #2a5298; --accent: #ffcc00; --text-dark: #1e3c72; }
+        .theme-red { --primary: #cb2d3e; --secondary: #ef473a; --accent: #ffd700; --text-dark: #cb2d3e; }
+        .theme-green { --primary: #0f2027; --secondary: #203a43; --accent: #38ef7d; --text-dark: #11998e; }
+        .theme-purple { --primary: #4e54c8; --secondary: #8f94fb; --accent: #ffb88c; --text-dark: #4e54c8; }
+        .theme-orange { --primary: #e65c00; --secondary: #F9D423; --accent: #1e3c72; --text-dark: #e65c00; }
+        .theme-dark { --primary: #141E30; --secondary: #243B55; --accent: #00d2ff; --text-dark: #141E30; }
+        .theme-gold { --primary: #a87b1e; --secondary: #f6d365; --accent: #222; --text-dark: #8c6514; }
+        .theme-cyber { --primary: #fc00ff; --secondary: #00dbde; --accent: #fff; --text-dark: #9100c4; }
+        .theme-tropical { --primary: #ff9a44; --secondary: #fc6076; --accent: #ffe83f; --text-dark: #d63c52; }
+        .theme-mystic { --primary: #134e5e; --secondary: #71b280; --accent: #ffeb3b; --text-dark: #134e5e; }
+        .theme-rose { --primary: #e65245; --secondary: #e43a15; --accent: #f8b500; --text-dark: #e65245; }
+        .theme-ocean { --primary: #00c6ff; --secondary: #0072ff; --accent: #fff; --text-dark: #0052d4; }
+        .theme-forest { --primary: #11998e; --secondary: #38ef7d; --accent: #134e5e; --text-dark: #0b4a3f; }
+        .theme-midnight { --primary: #232526; --secondary: #414345; --accent: #00d2ff; --text-dark: #111; }
+        .theme-sunset { --primary: #f12711; --secondary: #f5af19; --accent: #222; --text-dark: #f12711; }
+
+        /* Card Decoration */
+        .bg-top { position: absolute; top: 0; left: 0; width: 100%; height: 35%; background: linear-gradient(135deg, var(--primary), var(--secondary)) !important; clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); z-index: 2; }
+        .bg-accent-line { position: absolute; top: 0; left: 0; width: 100%; height: 38%; background-color: var(--accent) !important; clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); z-index: 1; }
+        .bg-bottom-circle { position: absolute; bottom: -20px; right: -20px; width: 120px; height: 120px; background: var(--secondary); opacity: 0.1; border-radius: 50%; z-index: 2; }
+        .watermark { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); width: 50%; opacity: 0.05; z-index: 3; pointer-events: none; }
+
+        /* Header */
+        .card-header { position: relative; z-index: 10; text-align: center; padding-top: 10px; color: #fff !important; }
+        .card-header h1 { font-size: 18px; margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .card-header p { font-size: 10px; margin: 2px 0 0; font-weight: 600; opacity: 0.9; }
+
+        /* Body Content */
+        .card-body { position: relative; z-index: 15; flex-grow: 1; display: flex; padding: 10px 20px; align-items: center; gap: 20px; }
+        
+        .photo-area { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 20; }
+        .photo-box { width: 2.8cm; height: 3.8cm; background: #fff; border: 3px solid #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); overflow: hidden; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .jabatan-badge { 
+            background: var(--text-dark); color: #fff; padding: 5px 12px; border-radius: 15px; 
+            font-size: 9px; font-weight: 800; border: 2px solid #fff; 
+            text-transform: uppercase; margin-top: -12px; z-index: 25; box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            max-width: 130px; text-align: center;
+        }
+
+        .info-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; text-align: left; position: relative; z-index: 20; }
+        .info-name { font-size: 17px; font-weight: 800; color: var(--text-dark); text-transform: uppercase; line-height: 1.2; margin-bottom: 5px; border-left: 4px solid var(--accent); padding-left: 10px; }
+        .info-nip { font-size: 11px; font-weight: 600; color: #444; margin-bottom: 2px; padding-left: 14px; }
+        .info-id-unik { font-size: 10px; font-weight: 700; color: var(--primary); opacity: 0.8; padding-left: 14px; }
+
+        /* Footer */
+        .card-footer { position: relative; z-index: 20; padding: 8px 20px; background: #fff; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .valid-thru { font-size: 8px; font-weight: 800; color: #d9534f; text-transform: uppercase; letter-spacing: 0.5px; }
+        .footer-logo-area { display: flex; align-items: center; gap: 8px; }
+        .custom-logo { height: 26px; width: 26px; object-fit: contain; }
+        .footer-brand { font-size: 8.5px; font-weight: 700; color: #333; line-height: 1.1; }
+
+        /* BACK SIDE */
+        .id-card.back-side { background: #fff; padding: 15px 25px; }
+        .back-header { text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 12px; }
+        .back-header h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-dark); text-transform: uppercase; }
+        
+        .back-main { display: flex; gap: 15px; align-items: flex-start; flex-grow: 1; }
+        .back-content { font-size: 10.5px; line-height: 1.6; color: #333; flex-grow: 1; font-weight: 500; }
+        .back-content ol { padding-left: 15px; margin: 0; }
+        
+        .qr-placeholder { text-align: center; margin-top: 10px; }
+        .qr-placeholder img { width: 90px; height: 90px; border: 1.5px solid #eee; padding: 4px; background: #fff; border-radius: 5px; }
+        
+        .back-footer { background: var(--primary); color: #fff; font-size: 9px; text-align: center; padding: 8px; border-radius: 6px; margin-top: auto; font-weight: 600; }
+
+        /* --- PRINT LOGIC --- */
+        @media print {
+            @page { size: A4; margin: 1cm; }
+            body { padding: 0; background: none; }
+            #admin-panel, #bg-video, .card-controls, .creator-credit { display: none !important; }
+            .app-layout { display: block; }
+            #print-area { display: block; }
+            
+            .card-group { 
+                background: none; border: none; padding: 0; margin-bottom: 1cm; 
+                page-break-inside: avoid; 
+            }
+            .card-faces { 
+                display: flex; flex-direction: column; gap: 0.5cm; align-items: center; 
+            }
+            .id-card { box-shadow: none; border: 0.1mm solid #bbb; }
+        }
+
+        @media (max-width: 900px) {
+            .app-layout { flex-direction: column; }
+            #admin-panel { width: 100%; position: static; max-height: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="background.mp4" type="video/mp4">
+    </video>
+
+    <div class="app-layout">
+        <div id="admin-panel">
+            <div class="creator-credit">Created By Rohiman Supriyadi</div>
+            <h2 style="margin-top:0; color: #1e3c72; font-weight: 800;">Cetak Kartu Kegiatan</h2>
+            
+            <details>
+                <summary>📖 Panduan Penggunaan</summary>
+                <div class="details-content">
+                    <ol class="guide-list">
+                        <li><b>Data:</b> Isi informasi kegiatan & data personal.</li>
+                        <li><b>Smart Theme:</b> Warna otomatis disesuaikan (Merah: Pimpinan, Biru: IT, Hijau: Pengawas).</li>
+                        <li><b>Pattern:</b> Kartu sudah dilengkapi bintik-bintik (Micro-dots) mewah secara otomatis.</li>
+                        <li><b>Cetak:</b> Ukuran B3 (10.5x8.5 cm), pastikan <b>Background Graphics</b> aktif.</li>
+                    </ol>
+                </div>
+            </details>
+
+            <details open>
+                <summary>📍 Informasi Kegiatan</summary>
+                <div class="details-content">
+                    <div class="input-group">
+                        <label>Jenis Kegiatan</label>
+                        <!-- Menambahkan onchange agar kartu otomatis menyesuaikan dan opsi SAS -->
+                        <select id="in-kegiatan" onchange="updateKartuOtomatis()">
+                            <option value="PSAJ">PSAJ (Penilaian Sumatif Akhir Jenjang)</option>
+                            <option value="PSAT">PSAT (Penilaian Sumatif Akhir Tahun)</option>
+                            <option value="TKA">TKA (Tes Kemampuan Akademik)</option>
+                            <option value="SPMB" selected>SPMB (Seleksi Penerimaan Murid Baru)</option>
+                            <option value="SAS">SAS (Sumatif Akhir Semester)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Nama Sekolah</label>
+                        <input type="text" id="in-judul" value="SDN MUARA BAKTI 01" oninput="updateKartuOtomatis()">
+                    </div>
+                    <div class="input-group">
+                        <label>Tahun Pelajaran</label>
+                        <!-- Menambahkan oninput agar setiap di edit langsung update kartu -->
+                        <input type="text" id="in-tahun" value="2025/2026" oninput="updateKartuOtomatis()">
+                    </div>
+                </div>
+            </details>
+
+            <details>
+                <summary>👤 Data Personal</summary>
+                <div class="details-content">
+                    <div class="input-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="in-nama" placeholder="ROHIMAN KHAN">
+                    </div>
+                    <div class="input-group">
+                        <label>NIP / No. Identitas</label>
+                        <input type="text" id="in-nip" placeholder="1988XXXXXXXXXXXX">
+                    </div>
+                    <div class="input-group">
+                        <label>Jabatan</label>
+                        <select id="in-jabatan">
+                            <option value="KEPALA SEKOLAH">KEPALA SEKOLAH</option>
+                            <option value="PENANGGUNG JAWAB">PENANGGUNG JAWAB</option>
+                            <option value="KETUA PANITIA">KETUA PANITIA</option>
+                            <option value="SEKRETARIS">SEKRETARIS</option>
+                            <option value="BENDAHARA">BENDAHARA</option>
+                            <option value="PROKTOR UTAMA">PROKTOR UTAMA</option>
+                            <option value="TEKNISI / TIM IT">TEKNISI / TIM IT</option>
+                            <option value="SEKSI KESEKRETARIATAN">SEKSI KESEKRETARIATAN</option>
+                            <option value="SEKSI KONSUMSI">SEKSI KONSUMSI</option>
+                            <option value="SEKSI PERLENGKAPAN">SEKSI PERLENGKAPAN</option>
+                            <option value="PENGAWAS RUANG">PENGAWAS RUANG</option>
+                            <option value="ANGGOTA PANITIA">ANGGOTA PANITIA</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+
+            <details>
+                <summary>🖼️ Media (Foto & Logo)</summary>
+                <div class="details-content">
+                    <div class="input-group">
+                        <label>Foto Panitia (3x4)</label>
+                        <input type="file" id="in-foto" accept="image/*">
+                    </div>
+                    <div class="input-group">
+                        <label>Logo Tutwuri</label>
+                        <input type="file" id="in-logo" accept="image/*">
+                    </div>
+                </div>
+            </details>
+
+            <div class="button-group">
+                <button class="btn btn-add" onclick="tambahKartu()">+ Tambahkan Kartu</button>
+                <button class="btn btn-print" onclick="window.print()">🖨️ Cetak (A4)</button>
+                <button class="btn btn-reset" onclick="resetDaftar()">🗑️ Hapus Semua</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="print-area"></div>
+        </div>
+    </div>
+
+    <script>
+        let listData = [];
+        let fotoData = "";
+        let logoData = "https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_Tut_Wuri_Handayani.png";
+        let cardCounter = 0;
+
+        const themes = [
+            {val: 'theme-blue', name: 'Biru Samudra'}, {val: 'theme-red', name: 'Merah Delima'},
+            {val: 'theme-green', name: 'Hijau Zamrud'}, {val: 'theme-purple', name: 'Ungu Elegan'},
+            {val: 'theme-orange', name: 'Oranye Senja'}, {val: 'theme-dark', name: 'Gelap Modern'},
+            {val: 'theme-gold', name: 'Emas Premium'}, {val: 'theme-cyber', name: 'Neon Cyberpunk'},
+            {val: 'theme-tropical', name: 'Tropis'}, {val: 'theme-mystic', name: 'Hijau Mistis'},
+            {val: 'theme-rose', name: 'Merah Bara'}, {val: 'theme-ocean', name: 'Biru Laut'},
+            {val: 'theme-forest', name: 'Hutan Rimba'}, {val: 'theme-midnight', name: 'Tengah Malam'},
+            {val: 'theme-sunset', name: 'Matahari Terbenam'}
+        ];
+
+        document.getElementById('in-foto').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function() { fotoData = reader.result; };
+            if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
+        });
+
+        document.getElementById('in-logo').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function() { logoData = reader.result; renderKartu(); };
+            if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
+        });
+
+        function tambahKartu() {
+            const nama = document.getElementById('in-nama').value;
+            const tahunInput = document.getElementById('in-tahun').value;
+            const jabatan = document.getElementById('in-jabatan').value;
+            const kegiatan = document.getElementById('in-kegiatan').value;
+            
+            if(!nama) return alert("Harap isi nama!");
+
+            cardCounter++;
+
+            // Ubah agar tahun saat ini yang digunakan, bukan tahun pelajaran
+            let tahunBerjalan = new Date().getFullYear().toString();
+            let tahunBelakang = tahunInput.includes('/') ? tahunInput.split('/').pop().trim() : tahunInput.trim();
+            const idUnik = `PAN-${kegiatan}-${tahunBelakang}-${String(cardCounter).padStart(3, '0')}`;
+
+            let subTeks = "";
+            switch(kegiatan) {
+                case "PSAJ": subTeks = "PENILAIAN SUMATIF AKHIR JENJANG"; break;
+                case "PSAT": subTeks = "PENILAIAN SUMATIF AKHIR TAHUN"; break;
+                case "TKA": subTeks = "TES KEMAMPUAN AKADEMIK"; break;
+                case "SPMB": subTeks = "SELEKSI PENERIMAAN MURID BARU"; break;
+                case "SAS": subTeks = "SUMATIF AKHIR SEMESTER"; break;
+            }
+
+            // SMART THEME
+            let temaOtomatis = 'theme-purple'; 
+            if (["KEPALA SEKOLAH", "PENANGGUNG JAWAB", "KETUA PANITIA"].includes(jabatan)) temaOtomatis = 'theme-red';
+            else if (["PROKTOR UTAMA", "TEKNISI / TIM IT"].includes(jabatan)) temaOtomatis = 'theme-blue';
+            else if (["PENGAWAS RUANG"].includes(jabatan)) temaOtomatis = 'theme-green';
+
+            const data = {
+                id: cardCounter,
+                idUnik: idUnik,
+                kegiatan: kegiatan,
+                judul: document.getElementById('in-judul').value,
+                subTeks: subTeks,
+                tahunFull: tahunInput,
+                tahunMasa: tahunBerjalan, // Menggunakan tahun sistem untuk masa berlaku
+                jabatan: jabatan,
+                tema: temaOtomatis,
+                nama: nama,
+                nip: document.getElementById('in-nip').value || '-',
+                foto: fotoData || "https://via.placeholder.com/300x400/eeeeee/888888?text=FOTO",
+            };
+
+            listData.push(data);
+            renderKartu();
+            document.getElementById('in-nama').value = ""; 
+        }
+
+        // Fungsi baru agar saat kegiatan atau tahun diganti, semua kartu yang sudah tergenerate otomatis terupdate
+        function updateKartuOtomatis() {
+            if (listData.length === 0) return; 
+
+            const kegiatanBaru = document.getElementById('in-kegiatan').value;
+            const tahunBaru = document.getElementById('in-tahun').value;
+            const judulBaru = document.getElementById('in-judul').value;
+            
+            // Ubah agar tahun saat ini yang digunakan, bukan tahun pelajaran
+            let tahunBerjalan = new Date().getFullYear().toString();
+            let tahunBelakangBaru = tahunBaru.includes('/') ? tahunBaru.split('/').pop().trim() : tahunBaru.trim();
+
+            let subTeksBaru = "";
+            switch(kegiatanBaru) {
+                case "PSAJ": subTeksBaru = "PENILAIAN SUMATIF AKHIR JENJANG"; break;
+                case "PSAT": subTeksBaru = "PENILAIAN SUMATIF AKHIR TAHUN"; break;
+                case "TKA": subTeksBaru = "TES KEMAMPUAN AKADEMIK"; break;
+                case "SPMB": subTeksBaru = "SELEKSI PENERIMAAN MURID BARU"; break;
+                case "SAS": subTeksBaru = "SUMATIF AKHIR SEMESTER"; break;
+            }
+
+            listData.forEach(item => {
+                item.kegiatan = kegiatanBaru;
+                item.subTeks = subTeksBaru;
+                item.tahunFull = tahunBaru;
+                item.tahunMasa = tahunBerjalan; // Menggunakan tahun sistem untuk masa berlaku
+                item.judul = judulBaru;
+                item.idUnik = `PAN-${kegiatanBaru}-${tahunBelakangBaru}-${String(item.id).padStart(3, '0')}`;
+            });
+
+            renderKartu();
+        }
+
+        function renderKartu() {
+            const container = document.getElementById('print-area');
+            container.innerHTML = "";
+
+            listData.forEach(item => {
+                const qrRawData = `VALIDASI PANITIA\nID: ${item.idUnik}\nNama: ${item.nama}\nJabatan: ${item.jabatan}`;
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrRawData)}`;
+                let optionsHTML = themes.map(t => `<option value="${t.val}" ${item.tema === t.val ? 'selected' : ''}>${t.name}</option>`).join('');
+
+                container.innerHTML += `
+                    <div class="card-group" id="wrapper-${item.id}">
+                        <div class="card-controls">
+                            <select onchange="gantiTemaKartu(${item.id}, this.value)">${optionsHTML}</select>
+                            <button onclick="hapusKartu(${item.id})">Hapus</button>
+                        </div>
+                        <div class="card-faces">
+                            <!-- DEPAN B3 LUXURY -->
+                            <div class="id-card ${item.tema}" id="front-${item.id}">
+                                <div class="luxury-dots"></div>
+                                <div class="guilloche-pattern"></div>
+                                <div class="bg-accent-line"></div><div class="bg-top"></div><div class="bg-bottom-circle"></div>
+                                <img src="${logoData}" class="watermark">
+                                <div class="card-header"><h1>${item.judul}</h1><p>${item.subTeks}<br>TAHUN PELAJARAN ${item.tahunFull}</p></div>
+                                <div class="card-body">
+                                    <div class="photo-area">
+                                        <div class="photo-box"><img src="${item.foto}"></div>
+                                        <div class="jabatan-badge">${item.jabatan}</div>
+                                    </div>
+                                    <div class="info-area">
+                                        <div class="info-name">${item.nama}</div>
+                                        <div class="info-nip">NIP/ID: ${item.nip}</div>
+                                        <div class="info-id-unik">ID: ${item.idUnik}</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="valid-thru">Masa Berlaku: Selama Kegiatan ${item.kegiatan} ${item.tahunMasa}</div>
+                                    <div class="footer-logo-area"><img src="${logoData}" class="custom-logo"><div class="footer-brand">PANITIA PELAKSANA</div></div>
+                                </div>
+                            </div>
+                            <!-- BELAKANG B3 LUXURY -->
+                            <div class="id-card back-side ${item.tema}" id="back-${item.id}">
+                                <div class="luxury-dots" style="opacity: 0.5;"></div>
+                                <img src="${logoData}" class="watermark">
+                                <div class="back-header"><h3>TATA TERTIB PANITIA ${item.kegiatan}</h3></div>
+                                <div class="back-main">
+                                    <div class="back-content">
+                                        <ol>
+                                            <li>ID Card wajib dipakai selama kegiatan berlangsung di lingkungan sekolah.</li>
+                                            <li>Menjaga kerahasiaan dokumen, kelancaran, dan integritas kegiatan.</li>
+                                            <li>Dilarang memindahtangankan kartu ini kepada orang lain.</li>
+                                            <li>Melaksanakan tugas sesuai instruksi Penanggung Jawab.</li>
+                                        </ol>
+                                    </div>
+                                    <div class="qr-placeholder"><img src="${qrUrl}"><div style="font-size:7px; font-weight:bold; margin-top:3px;">SCAN VALIDASI</div></div>
+                                </div>
+                                <div class="back-footer"><strong>PENTING:</strong> Kembalikan ke Sekretariat Panitia ${item.judul} jika ditemukan.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function gantiTemaKartu(id, temaBaru) {
+            document.getElementById('front-' + id).className = 'id-card ' + temaBaru;
+            document.getElementById('back-' + id).className = 'id-card back-side ' + temaBaru;
+            const index = listData.findIndex(item => item.id === id);
+            if(index !== -1) listData[index].tema = temaBaru;
+        }
+
+        function hapusKartu(id) {
+            listData = listData.filter(item => item.id !== id);
+            renderKartu();
+        }
+
+        function resetDaftar() {
+            if(confirm("Hapus semua data dalam daftar?")) { listData = []; cardCounter = 0; renderKartu(); }
+        }
+    </script>
+</body>
+</html>
